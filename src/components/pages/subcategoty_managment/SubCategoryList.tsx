@@ -10,18 +10,20 @@ import {
 } from "@/components/ui/table";
 
 import Image from "next/image";
-import { Trash, Layers } from "lucide-react";
+import { Trash, Layers, ImageOff } from "lucide-react";
 import Pagination from "@/reuseble_components/Paginations";
 import EditSubCategory from "./EditSubCategory";
 import { useState } from "react";
-import { useDeleteSubCategory, useSubCategories, useUpdateSubCategory } from "@/hooks/subCategory.hook";
-import { BASE_URL } from "@/config";
+import {
+  useDeleteSubCategory,
+  useSubCategories,
+  useUpdateSubCategory,
+} from "@/hooks/subCategory.hook";
 import { TSubCategory } from "@/types";
 import TableSkeleton from "@/reuseble_components/TableSkeleton";
 import { toast } from "sonner";
 import StatusSelect from "@/reuseble_components/StatusSelect";
 import { mutationToast } from "@/reuseble_components/MutationToast";
-
 
 const statusOptions = [
   { label: "Active", value: "Active" },
@@ -41,13 +43,10 @@ const SubCategoryList = () => {
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(10);
 
-  const {
-    data: subcategorysList,
-    isLoading,
-  } = useSubCategories(page, limit);
+  const { data: subcategorysList, isLoading } = useSubCategories(page, limit);
 
   const { mutate: deleteSubCategory } = useDeleteSubCategory();
-  const { mutate} = useUpdateSubCategory();
+  const { mutate } = useUpdateSubCategory();
 
   const subcategories = subcategorysList?.data?.data;
   const meta = subcategorysList?.data?.meta;
@@ -60,7 +59,9 @@ const SubCategoryList = () => {
         onClick: () => {
           deleteSubCategory(id, {
             onSuccess: (res: any) => {
-              toast.success(res?.message || "Sub Category deleted successfully");
+              toast.success(
+                res?.message || "Sub Category deleted successfully",
+              );
             },
             onError: (error: any) => {
               toast.error(
@@ -87,13 +88,18 @@ const SubCategoryList = () => {
             <Layers size={20} className="text-blue-600" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">Sub Category List</h2>
+            <h2 className="text-xl font-bold text-gray-900">
+              Sub Category List
+            </h2>
             <p className="text-sm text-gray-500">
-              Total <span className="font-semibold text-gray-700">{meta?.total || 0}</span> sub categories
+              Total{" "}
+              <span className="font-semibold text-gray-700">
+                {meta?.total || 0}
+              </span>{" "}
+              sub categories
             </p>
           </div>
         </div>
-       
       </div>
 
       {/* Table Container */}
@@ -102,8 +108,8 @@ const SubCategoryList = () => {
           <TableHeader className="bg-gray-50">
             <TableRow className="hover:bg-transparent border-b border-gray-200">
               {tableHeaders.map((header) => (
-                <TableHead 
-                  key={header} 
+                <TableHead
+                  key={header}
                   className="text-xs font-semibold text-gray-600 uppercase tracking-wider py-3 px-4"
                 >
                   {header}
@@ -117,78 +123,84 @@ const SubCategoryList = () => {
           ) : (
             <TableBody>
               {subcategories?.length ? (
-                subcategories?.map((subcategory: TSubCategory, index: number) => (
-                  <TableRow 
-                    key={subcategory._id} 
-                    className="hover:bg-gray-50/50 transition-colors border-b border-gray-100"
-                  >
-                    <TableCell className="py-3 px-4 text-sm text-gray-500 font-medium text-center">
-                      {index + 1}
-                    </TableCell>
+                subcategories?.map(
+                  (subcategory: TSubCategory, index: number) => (
+                    <TableRow
+                      key={subcategory._id}
+                      className="hover:bg-gray-50/50 transition-colors border-b border-gray-100"
+                    >
+                      <TableCell className="py-3 px-4 text-sm text-gray-500 font-medium text-center">
+                        {index + 1}
+                      </TableCell>
 
-                    <TableCell className="py-3 px-4">
-                      <span className="text-sm font-semibold text-gray-900 capitalize">
-                        {subcategory.subcategoryName}
-                      </span>
-                    </TableCell>
+                      <TableCell className="py-3 px-4">
+                        <span className="text-sm font-semibold text-gray-900 capitalize">
+                          {subcategory.subcategoryName}
+                        </span>
+                      </TableCell>
 
-                    <TableCell className="py-3 px-4">
-                      <span className="text-sm font-semibold text-gray-900 capitalize">
-                        {subcategory?.category?.categoryName || "N/A"}
-                      </span>
-                    </TableCell>
+                      <TableCell className="py-3 px-4">
+                        <span className="text-sm font-semibold text-gray-900 capitalize">
+                          {subcategory?.category?.categoryName || "N/A"}
+                        </span>
+                      </TableCell>
 
-                    <TableCell className="py-3 px-4">
-                      <div className="w-16 h-16 rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
-                        <Image
-                          width={300}
-                          height={300}
-                          src={BASE_URL + subcategory.image}
-                          alt={subcategory.subcategoryName}
-                          className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-                          unoptimized
+                      <TableCell className="py-3 px-4">
+                        <div className="w-16 h-16 rounded-lg overflow-hidden border border-gray-200 bg-gray-50 flex flex-col items-center justify-center">
+                          {subcategory.image ? (
+                            <Image
+                              width={300}
+                              height={300}
+                              src={subcategory.image}
+                              alt={subcategory.subcategoryName}
+                              className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
+                            />
+                          ) : (
+                            <>
+                              <ImageOff className="w-5 h-5 text-gray-400" />
+                              <span className="text-[10px] text-gray-400 mt-1">
+                                No Image
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </TableCell>
+
+                      <TableCell className="py-3 px-3">
+                        <StatusSelect
+                          value={subcategory.status ?? "Active"}
+                          options={statusOptions}
+                          className="w-[100px]"
+                          onChange={(status) => {
+                            const formData = new FormData();
+                            formData.append("status", status);
+                            mutate(
+                              {
+                                id: subcategory._id,
+                                formData,
+                              },
+                              mutationToast,
+                            );
+                          }}
                         />
-                      </div>
-                    </TableCell>
+                      </TableCell>
 
+                      <TableCell className="py-3 px-4">
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => handleDelete(subcategory._id)}
+                            className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-all duration-200 hover:shadow-sm"
+                            title="Delete Sub Category"
+                          >
+                            <Trash size={16} />
+                          </button>
 
-                    <TableCell className="py-3 px-3">
-
-                  <StatusSelect
-                        value={subcategory.status ?? "Active"}
-                        options={statusOptions}
-                        className="w-[100px]"
-                        onChange={(status) => {
-                          const formData = new FormData();
-                          formData.append("status", status);
-                          mutate(
-                            {
-                              id: subcategory._id,
-                              formData,
-                            },
-                            mutationToast,
-                          );
-                        }}
-                      />
-
-                    
-                    </TableCell>
-
-                    <TableCell className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <button
-                          onClick={() => handleDelete(subcategory._id)}
-                          className="p-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-all duration-200 hover:shadow-sm"
-                          title="Delete Sub Category"
-                        >
-                          <Trash size={16} />
-                        </button>
-
-                        <EditSubCategory subcategory={subcategory} />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))
+                          <EditSubCategory subcategory={subcategory} />
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ),
+                )
               ) : (
                 <TableRow>
                   <TableCell
@@ -199,8 +211,12 @@ const SubCategoryList = () => {
                       <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                         <Layers size={32} className="text-gray-300" />
                       </div>
-                      <p className="text-lg font-medium text-gray-700">No sub categories found</p>
-                      <p className="text-sm text-gray-400">Start by adding your first sub category</p>
+                      <p className="text-lg font-medium text-gray-700">
+                        No sub categories found
+                      </p>
+                      <p className="text-sm text-gray-400">
+                        Start by adding your first sub category
+                      </p>
                     </div>
                   </TableCell>
                 </TableRow>
@@ -212,7 +228,6 @@ const SubCategoryList = () => {
 
       {/* Footer/Pagination */}
       <div className="py-4 px-4">
-        
         <Pagination
           page={meta?.page}
           limit={meta?.limit}
